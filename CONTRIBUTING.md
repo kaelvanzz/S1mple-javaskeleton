@@ -46,16 +46,26 @@ java -version
 
 ### 构建客户端模组
 
+客户端模组需要在 **IntelliJ IDEA** 中使用对应的平台插件构建：
+
+1. **安装 IDE**: 下载 [IntelliJ IDEA](https://www.jetbrains.com/idea/)
+2. **安装插件**:
+   - Fabric: 安装 Fabric Loom 插件
+   - Forge/NeoForge: 安装 NeoGradle 插件
+   - Quilt: 安装 Quilt 插件
+3. **导入项目**: File → Open → 选择项目根目录
+4. **同步 Gradle**: IDEA 会自动下载依赖并配置项目
+5. **构建**: 在 Gradle 面板中找到对应模块，执行 `jar` 任务
+
 ```bash
-# 构建 Fabric 模组
+# 或使用命令行（需要 Java 21）
 ./gradlew :fabric:jar
-
-# 构建 Forge 模组
 ./gradlew :forge:jar
-
-# 构建所有客户端模组
-./gradlew :fabric:jar :forge:jar :neoforge:jar :quilt:jar
+./gradlew :neoforge:jar
+./gradlew :quilt:jar
 ```
+
+> **注意**: 客户端模组构建需要安装 Java 21 JDK 并配置为项目 SDK
 
 ### 清理构建
 

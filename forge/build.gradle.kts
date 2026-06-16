@@ -3,9 +3,8 @@ plugins {
     id("maven-publish")
 }
 
-val minecraftVersion: String by properties
-val neoforgeVersion: String by properties
 val gameVersion: String by properties
+val neoforgeVersion: String by properties
 
 repositories {
     maven {
@@ -15,12 +14,10 @@ repositories {
 }
 
 loom {
+    accessWidenerPath.set(file("src/main/resources/bedrockskeleton.accesswidener"))
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:$gameVersion")
-    mappings(loom.officialMojangMappings())
-    modImplementation("net.neoforged:neoforge:$neoforgeVersion")
     implementation(project(":platform"))
     implementation("com.mojang:brigadier:1.2.21")
 }
@@ -32,5 +29,7 @@ tasks {
             expand("version" to project.version)
         }
     }
-    jar { archiveBaseName.set("BedrockSkeleton-Forge") }
+    jar {
+        archiveBaseName.set("BedrockSkeleton-Forge")
+    }
 }

@@ -1,8 +1,5 @@
 package com.bedrockskeleton.platform;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,10 +7,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class PlatformConfig {
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final com.google.gson.Gson GSON = new com.google.gson.GsonBuilder().setPrettyPrinting().create();
 
     public float accuracyLevel = 0f;
     public boolean showDebugMessages = false;
+    public boolean enableLeadPrediction = true;
+    public boolean enableGravityCompensation = true;
+    public float predictionStrength = 0.8f;
     public Map<String, Float> mobTypeAccuracy = new HashMap<>();
 
     public PlatformConfig() {

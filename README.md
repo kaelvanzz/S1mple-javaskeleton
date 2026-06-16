@@ -2,12 +2,17 @@
 
 让 Minecraft Java 版骷髅弓箭手拥有基岩版般超高瞄准精度的插件/模组。
 
+**版本: 1.1.0** | 支持 Minecraft **1.20.5** / **1.21.4 - 1.21.11**
+
 **让 Java 版玩家感受一下基岩版玩家的痛！**
 
 ## 功能特性
 
-- 将骷髅、流浪者、剥皮者的箭矢精度提升至基岩版水平
-- 支持配置瞄准精度等级（0-2）
+- **智能目标预判** - 预测目标移动轨迹并提前瞄准
+- **重力补偿** - 根据距离自动补偿箭矢下坠
+- **可调精度等级** - 0-2 精细调控
+- **按生物类型配置** - 不同生物独立设置精度
+- 支持配置目标预判强度和重力补偿开关
 - 支持多种服务端和客户端平台
 - 命令行实时调整参数
 - 完全服务端/客户端分离，互不依赖
@@ -31,18 +36,20 @@
 
 | 文件 | 适用平台 |
 |------|----------|
-| `BedrockSkeleton-Bukkit-1.0.0.jar` | Paper / Spigot / Bukkit |
-| `BedrockSkeleton-Leaves-1.0.0.jar` | Leaves |
-| `BedrockSkeleton-Purpur-1.0.0.jar` | Purpur |
+| `BedrockSkeleton-Bukkit-1.1.0.jar` | Paper / Spigot / Bukkit |
+| `BedrockSkeleton-Leaves-1.1.0.jar` | Leaves |
+| `BedrockSkeleton-Purpur-1.1.0.jar` | Purpur |
 
-### 客户端模组 (需自行编译)
+### 客户端模组 (需在对应平台 IDE 中构建)
 
-| 目录 | 适用平台 | 构建命令 |
+| 目录 | 适用平台 | 构建方式 |
 |------|----------|----------|
-| `fabric/` | Fabric | `./gradlew :fabric:jar` |
-| `forge/` | Forge | `./gradlew :forge:jar` |
-| `neoforge/` | NeoForge | `./gradlew :neoforge:jar` |
-| `quilt/` | Quilt | `./gradlew :quilt:jar` |
+| `fabric/` | Fabric | 在 IntelliJ IDEA 中导入 Gradle 项目，构建 `:fabric:jar` |
+| `forge/` | Forge | 在 IntelliJ IDEA 中导入 Gradle 项目，构建 `:forge:jar` |
+| `neoforge/` | NeoForge | 在 IntelliJ IDEA 中导入 Gradle 项目，构建 `:neoforge:jar` |
+| `quilt/` | Quilt | 在 IntelliJ IDEA 中导入 Gradle 项目，构建 `:quilt:jar` |
+
+> **注意**：客户端模组需要使用 **IntelliJ IDEA** 和对应的平台插件（Fabric Loom/NeoGradle）才能正确构建。命令行构建需要特殊配置 Java 版本。
 
 ## 服务端部署
 

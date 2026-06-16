@@ -5,25 +5,23 @@ plugins {
 
 val minecraftVersion: String by properties
 val neoforgeVersion: String by properties
+val gameVersion: String by properties
 
 repositories {
     maven {
         url = uri("https://maven.neoforged.net/releases")
-        content {
-            includeGroup("net.neoforged")
-        }
+        content { includeGroup("net.neoforged") }
     }
 }
 
-val gameVersion: String by properties
+loom {
+}
 
 dependencies {
-    runtimeOnly("net.neoforged:fancymod:$neoforgeVersion:dev")
     minecraft("com.mojang:minecraft:$gameVersion")
     mappings(loom.officialMojangMappings())
     modImplementation("net.neoforged:neoforge:$neoforgeVersion")
-
-    implementation(project(":common"))
+    implementation(project(":platform"))
     implementation("com.mojang:brigadier:1.2.21")
 }
 
@@ -34,4 +32,5 @@ tasks {
             expand("version" to project.version)
         }
     }
+    jar { archiveBaseName.set("BedrockSkeleton-Forge") }
 }

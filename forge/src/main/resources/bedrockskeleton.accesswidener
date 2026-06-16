@@ -1,8 +1,0 @@
-accessWidener v2 native
-
-accessible class com/bedrockskeleton/config/AccuracyConfig
-accessible class com/bedrockskeleton/config/AccuracyConfig field accuracyLevel F
-accessible class com/bedrockskeleton/config/AccuracyConfig field mobTypeAccuracy Ljava/util/Map;
-accessible class com/bedrockskeleton/config/AccuracyConfig method getAccuracy Ljava/lang/String; F
-accessible class com/bedrockskeleton/config/AccuracyConfig method setAccuracy F
-accessible class com/bedrockskeleton/config/AccuracyConfig method setMobAccuracy Ljava/lang/String; F

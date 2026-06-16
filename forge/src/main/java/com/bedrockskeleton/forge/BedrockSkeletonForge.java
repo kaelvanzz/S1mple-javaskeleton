@@ -1,71 +1,39 @@
 package com.bedrockskeleton.forge;
 
-import com.bedrockskeleton.BedrockSkeletonCore;
-import com.bedrockskeleton.config.AccuracyConfig;
+import com.bedrockskeleton.platform.PlatformConfig;
+import com.bedrockskeleton.platform.PlatformInit;
 import com.mojang.brigadier.CommandDispatcher;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.client.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 @Mod("bedrockskeleton")
 public class BedrockSkeletonForge {
 
-    private static AccuracyConfig config;
-    private static Path configPath;
+    private static PlatformConfig config;
     public static final String MODID = "bedrockskeleton";
 
     public BedrockSkeletonForge() {
-        configPath = Path.of("config", "bedrock-skeleton.json");
-        loadConfig();
-        BedrockSkeletonCore.init(config);
-
-        FMLCommonSetupEvent.EVENT.register(this::onCommonSetup);
-        ServerStoppedEvent.EVENT.register(this::onServerStopped);
+        FMLClientSetupEvent.EVENT.register(this::onClientSetup);
     }
 
-    private void onCommonSetup(FMLCommonSetupEvent event) {
+    private void onClientSetup(FMLClientSetupEvent event) {
+        loadConfig();
+        PlatformInit.init(config);
+
         event.enqueueWork(() -> {
+            RegisterClientCommandsEvent.EVENT.register(this::onRegisterCommands);
         });
     }
 
-    private void onServerStopped(ServerStoppedEvent event) {
-        saveConfig();
-    }
-
-    private void loadConfig() {
-        try {
-            if (!Files.exists(configPath.getParent())) {
-                Files.createDirectories(configPath.getParent());
-            }
-            config = AccuracyConfig.load(configPath);
-        } catch (IOException e) {
-            config = new AccuracyConfig();
-            saveConfig();
-        }
-    }
-
-    private void saveConfig() {
-        try {
-            config.save(configPath);
-        } catch (IOException e) {
-            System.err.println("[BedrockSkeleton] Failed to save config: " + e.getMessage());
-        }
-    }
-
-    @SubscribeEvent
-    public void onRegisterCommands(RegisterCommandsEvent event) {
+    private void onRegisterCommands(RegisterClientCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
 
         dispatcher.register(Commands.literal("brsk")
@@ -108,8 +76,27 @@ public class BedrockSkeletonForge {
         );
     }
 
-    public static AccuracyConfig getConfig() {
-        return config;
+    private void loadConfig() {
+        Path configPath = Path.of("config", "bedrock-skeleton.json");
+        try {
+            config = PlatformConfig.load(configPath);
+        } catch (Exception e) {
+            config = new PlatformConfig();
+        }
+    }
+
+    private void saveConfig() {
+        Path configPath = Path.of("config", "bedrock-skeleton.json");
+        try {
+            config.save(configPath);
+        } catch (Exception e) {
+            System.err.println("[BedrockSkeleton] Failed to save config: " + e.getMessage());
+        }
+    }
+
+    @SubscribeEvent
+    public void onServerStopping(ServerStoppedEvent event) {
+        saveConfig();
     }
 
     @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD)

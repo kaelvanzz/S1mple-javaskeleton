@@ -1,0 +1,12 @@
+accessWidener v2 native
+
+accessible class com/bedrockskeleton/platform/PlatformConfig
+accessible class com/bedrockskeleton/platform/PlatformConfig field accuracyLevel F
+accessible class com/bedrockskeleton/platform/PlatformConfig field mobTypeAccuracy Ljava/util/Map;
+accessible class com/bedrockskeleton/platform/PlatformConfig method getAccuracy Ljava/lang/String; F
+accessible class com/bedrockskeleton/platform/PlatformConfig method setAccuracy F
+accessible class com/bedrockskeleton/platform/PlatformConfig method setMobAccuracy Ljava/lang/String; F
+
+accessible class com/bedrockskeleton/platform/PlatformInit
+accessible class com/bedrockskeleton/platform/PlatformInit method getConfig ()Lcom/bedrockskeleton/platform/PlatformConfig;
+accessible class com/bedrockskeleton/platform/PlatformInit method init (Lcom/bedrockskeleton/platform/PlatformConfig;)V

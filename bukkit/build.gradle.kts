@@ -3,7 +3,6 @@ plugins {
 }
 
 val paperApiVersion: String by properties
-val leavesVersion: String by properties
 
 repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
@@ -11,9 +10,6 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperApiVersion")
-    if (leavesVersion != "none") {
-        compileOnly("org.cadixdev.leaves:leaves-api:$leavesVersion")
-    }
 
     implementation(project(":common"))
 
@@ -22,9 +18,8 @@ dependencies {
 
 tasks {
     shadowJar {
-        archiveBaseName.set("BedrockSkeleton")
+        archiveBaseName.set("BedrockSkeleton-Bukkit")
         archiveClassifier.set("")
-        relocate("com.bedrockskeleton", "com.bedrockskeleton.lib")
         dependencies {
             include(project(":common"))
         }
@@ -32,5 +27,9 @@ tasks {
 
     build {
         dependsOn(shadowJar)
+    }
+
+    jar {
+        archiveBaseName.set("BedrockSkeleton-Bukkit")
     }
 }

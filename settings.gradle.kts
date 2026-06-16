@@ -1,7 +1,10 @@
 rootProject.name = "bedrock-skeleton"
 
 include("common")
+include("platform")
 include("bukkit")
+include("leaves")
+include("purpur")
 // include("fabric")
 // include("forge")
 // include("neoforge")

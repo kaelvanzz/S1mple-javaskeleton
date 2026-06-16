@@ -1,6 +1,5 @@
 plugins {
     id("com.github.johnrengelman.shadow") version "8.1.1" apply false
-    id("io.github.goooler.shadow") version "8.1.7" apply false
 }
 
 val gameVersion: String by properties
@@ -15,6 +14,8 @@ allprojects {
         maven("https://maven.neoforged.net/releases")
         maven("https://maven.fabricmc.net/")
         maven("https://repo.papermc.io/repository/maven-public/")
+        maven("https://repo.purpurmc.org/repository/purpur/")
+        maven("https://maven.quiltmc.org/repository/quilt/")
     }
 }
 
@@ -35,7 +36,7 @@ subprojects {
 }
 
 configure(subprojects.filter {
-    listOf("bukkit", "fabric").contains(it.name)
+    listOf("bukkit", "leaves", "purpur").contains(it.name)
 }) {
     apply(plugin = "maven-publish")
 }

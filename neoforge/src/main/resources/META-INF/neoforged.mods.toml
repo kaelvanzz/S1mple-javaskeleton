@@ -1,23 +1,21 @@
-modLoader = "javafml"
-loaderVersion = "[51,)"
-license = "MIT"
-issueTrackerURL = "https://github.com/bedrockskeleton/bedrock-skeleton/issues"
+modLoader="javafml"
+loaderVersion="[51,)"
+license="MIT"
+issueTrackerURL="https://github.com/bedrockskeleton/bedrock-skeleton/issues"
 
 [[mods]]
-modId = "bedrockskeleton"
-version = "${version}"
-displayName = "Bedrock Skeleton"
-authors = "BedrockSkeleton"
-description = '''
-Brings Bedrock Edition's high arrow accuracy to Java Edition skeletons
-'''
+modId="bedrockskeleton"
+version="${version}"
+displayName="Bedrock Skeleton"
+authors="BedrockSkeleton"
+description='Brings Bedrock Edition high arrow accuracy to Java Edition'
 
 [[mixins]]
-config = "bedrockskeleton.mixin.common.json"
+config="bedrockskeleton.mixin.json"
 
 [[dependencies.bedrockskeleton]]
-modId = "neoforge"
-type = "required"
-versionRange = "[21.0,)"
-ordering = "NONE"
-side = "BOTH"
+modId="neoforge"
+type="required"
+versionRange="[21.0,)"
+ordering="NONE"
+side="CLIENT"

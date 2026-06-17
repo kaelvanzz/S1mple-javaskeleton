@@ -2,4 +2,6 @@
 .S1mple-javaskeleton/
 .gradle/
 build/
+dist/
+*.log
 

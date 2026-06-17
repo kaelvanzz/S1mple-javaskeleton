@@ -27,7 +27,7 @@ public class BedrockSkeletonPlugin extends JavaPlugin {
         int pluginId = 99999;
         new Metrics(this, pluginId);
 
-        getServer().getPluginManager().registerEvents(new EventListener(), this);
+        getServer().getPluginManager().registerEvents(new EventListener(this), this);
     }
 
     @Override

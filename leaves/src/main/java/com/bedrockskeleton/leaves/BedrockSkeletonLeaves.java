@@ -2,7 +2,6 @@ package com.bedrockskeleton.leaves;
 
 import com.bedrockskeleton.BedrockSkeletonCore;
 import com.bedrockskeleton.config.AccuracyConfig;
-import org.bstats.bukkit.Metrics;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -24,10 +23,8 @@ public class BedrockSkeletonLeaves extends JavaPlugin {
         getCommand("brsk").setExecutor(new BrskCommandHandler());
         getCommand("brsk").setTabCompleter(new BrskTabCompleter());
 
-        int pluginId = 99999;
-        new Metrics(this, pluginId);
-
-        getServer().getPluginManager().registerEvents(new BrskEventListener(), this);
+        getServer().getPluginManager().registerEvents(new BrskEventListener(this), this);
+        getLogger().info("BedrockSkeleton-Leaves enabled for " + getServer().getMinecraftVersion());
     }
 
     @Override
@@ -60,6 +57,7 @@ public class BedrockSkeletonLeaves extends JavaPlugin {
 
     public void reloadAccuracyConfig() {
         loadConfig();
+        getLogger().info("Config reloaded - accuracy: " + config.accuracyLevel);
     }
 
     public static BedrockSkeletonLeaves getInstance() {

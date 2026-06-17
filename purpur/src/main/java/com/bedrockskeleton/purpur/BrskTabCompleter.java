@@ -18,9 +18,33 @@ public class BrskTabCompleter implements TabCompleter {
 
         if (args.length == 1) {
             completions.add("accuracy");
+            completions.add("mob");
+            completions.add("gravity");
+            completions.add("predict");
             completions.add("reload");
             completions.add("debug");
-        } else if (args.length == 2 && args[0].equalsIgnoreCase("accuracy")) {
+        } else if (args.length == 2) {
+            switch (args[0].toLowerCase()) {
+                case "accuracy" -> {
+                    completions.add("0");
+                    completions.add("0.5");
+                    completions.add("1");
+                    completions.add("1.5");
+                    completions.add("2");
+                }
+                case "mob" -> {
+                    completions.add("skeleton");
+                    completions.add("stray");
+                    completions.add("pillager");
+                    completions.add("illusioner");
+                    completions.add("bogged");
+                }
+                case "gravity", "predict" -> {
+                    completions.add("on");
+                    completions.add("off");
+                }
+            }
+        } else if (args.length == 3 && args[0].equalsIgnoreCase("mob")) {
             completions.add("0");
             completions.add("0.5");
             completions.add("1");

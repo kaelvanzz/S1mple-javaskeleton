@@ -5,10 +5,10 @@ include("platform")
 include("bukkit")
 include("leaves")
 include("purpur")
-include("fabric")
-include("forge")
-include("neoforge")
-include("quilt")
+// include("fabric")
+// include("forge")
+// include("neoforge")
+// include("quilt")
 
 pluginManagement {
     repositories {

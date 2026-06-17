@@ -6,23 +6,18 @@ val paperApiVersion: String by properties
 
 repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://repo.maven.apache.org/maven2/")
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperApiVersion")
-
     implementation(project(":common"))
-
-    implementation("org.bstats:bstats-bukkit:3.0.2")
 }
 
 tasks {
     shadowJar {
         archiveBaseName.set("BedrockSkeleton-Leaves")
         archiveClassifier.set("")
-        dependencies {
-            include(project(":common"))
-        }
     }
 
     build {

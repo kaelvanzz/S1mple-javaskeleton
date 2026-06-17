@@ -27,7 +27,7 @@ public class BedrockSkeletonPurpur extends JavaPlugin {
         int pluginId = 99998;
         new Metrics(this, pluginId);
 
-        getServer().getPluginManager().registerEvents(new BrskEventListener(), this);
+        getServer().getPluginManager().registerEvents(new BrskEventListener(this), this);
     }
 
     @Override

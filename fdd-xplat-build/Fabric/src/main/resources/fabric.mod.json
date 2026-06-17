@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "Brings Bedrock skeleton archer accuracy to Java Edition",
+  "authors": ["${mod_author}"],
+  "contact": {
+    "homepage": "https://github.com/yourusername/bedrock-skeleton"
+  },
+  "license": "MIT",
+  "icon": "assets/${mod_id}/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.bedrockskeleton.fabric.BedrockSkeletonFabric"]
+  },
+  "mixins": ["${mod_id}.mixins.json", "${mod_id}-fabric.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15",
+    "minecraft": ">=1.20.4",
+    "java": ">=17"
+  }
+}

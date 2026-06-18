@@ -22,6 +22,7 @@ tasks {
         archiveClassifier.set("")
         dependencies {
             include(project(":common"))
+            include(dependency("org.bstats:bstats-bukkit:3.0.2"))
         }
     }
 

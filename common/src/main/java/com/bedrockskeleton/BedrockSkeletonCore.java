@@ -19,7 +19,6 @@ public class BedrockSkeletonCore {
     private static Boolean paperweight = null;
 
     public static void init(AccuracyConfig configData) {
-        if (initialized) return;
         config = configData;
         initialized = true;
     }
@@ -50,11 +49,6 @@ public class BedrockSkeletonCore {
         return false;
     }
 
-    @Deprecated
-    private static boolean isPaperweight() {
-        return isPaperweightServer();
-    }
-
     public static AimResult computeAim(AccuracyConfig cfg, float accuracy,
                                        double shooterX, double shooterY, double shooterZ,
                                        double targetX, double targetY, double targetZ,
@@ -63,14 +57,14 @@ public class BedrockSkeletonCore {
         double dx0 = targetX - shooterX;
         double dy0 = targetY - shooterY;
         double dz0 = targetZ - shooterZ;
-        double dist0 = Math.sqrt(dx0 * dx0 + dy0 * dy0 + dz0 * dz0);
-        if (dist0 < 1e-4) return null;
+        double horizDist = Math.sqrt(dx0 * dx0 + dz0 * dz0);
+        if (horizDist < 1e-4) return null;
 
         double targetSpeed = Math.sqrt(tvx * tvx + tvy * tvy + tvz * tvz);
 
         double interceptX = targetX, interceptY = targetY, interceptZ = targetZ;
         if (cfg.enableLeadPrediction && targetSpeed > 1e-3) {
-            double t = dist0 / baseVelocity;
+            double t = horizDist / baseVelocity;
             if (t > 100) t = 100;
             double leadScale = cfg.predictionStrength;
             interceptX = targetX + tvx * t * leadScale;
@@ -85,7 +79,8 @@ public class BedrockSkeletonCore {
         if (dist < 1e-4) return null;
 
         if (cfg.enableGravityCompensation) {
-            double flightTime = dist / baseVelocity;
+            double horizIntercept = Math.sqrt(dx * dx + dz * dz);
+            double flightTime = horizIntercept / baseVelocity;
             double gravityDrop = 0.5 * cfg.arrowGravity * flightTime * flightTime;
             dy += gravityDrop;
         }
@@ -95,33 +90,43 @@ public class BedrockSkeletonCore {
         return new AimResult(dx, dy, dz, baseVelocity, inaccuracy);
     }
 
+    public static double[] computeVelocityVector(AimResult aim) {
+        double len = Math.sqrt(aim.dx * aim.dx + aim.dy * aim.dy + aim.dz * aim.dz);
+        if (len < 1e-6) return null;
+        return new double[]{
+            aim.dx / len * aim.velocity,
+            aim.dy / len * aim.velocity,
+            aim.dz / len * aim.velocity
+        };
+    }
+
+    @Deprecated
     public static boolean reAimArrow(Object arrow, AimResult aim) {
         try {
             Object nmsArrow = getHandle(arrow);
             if (nmsArrow == null) return false;
 
-            double len = Math.sqrt(aim.dx * aim.dx + aim.dy * aim.dy + aim.dz * aim.dz);
-            if (len < 1e-6) return false;
-
-            double vx = aim.dx / len;
-            double vy = aim.dy / len;
-            double vz = aim.dz / len;
-
-            double finalVx = vx * aim.velocity;
-            double finalVy = vy * aim.velocity;
-            double finalVz = vz * aim.velocity;
+            double[] vel = computeVelocityVector(aim);
+            if (vel == null) return false;
 
             if (isPaperweightServer()) {
-                boolean shootOk = tryShootMethod(nmsArrow, vx, vy, vz, aim.velocity, aim.inaccuracy);
+                boolean shootOk = tryShootMethod(nmsArrow,
+                    aim.dx / Math.sqrt(aim.dx * aim.dx + aim.dy * aim.dy + aim.dz * aim.dz),
+                    aim.dy / Math.sqrt(aim.dx * aim.dx + aim.dy * aim.dy + aim.dz * aim.dz),
+                    aim.dz / Math.sqrt(aim.dx * aim.dx + aim.dy * aim.dy + aim.dz * aim.dz),
+                    aim.velocity, aim.inaccuracy);
                 if (shootOk) {
-                    forceVelocityFields(nmsArrow, finalVx, finalVy, finalVz);
+                    forceAllVelocityFields(nmsArrow, vel[0], vel[1], vel[2]);
                     return true;
                 }
             }
 
-            boolean setDelta = setDeltaMovement(nmsArrow, finalVx, finalVy, finalVz);
-            int velocityFieldsSet = forceVelocityFields(nmsArrow, finalVx, finalVy, finalVz);
-            boolean setDir = setDirectionField(nmsArrow, vx, vy, vz);
+            boolean setDelta = setDeltaMovement(nmsArrow, vel[0], vel[1], vel[2]);
+            int velocityFieldsSet = forceVelocityFields(nmsArrow, vel[0], vel[1], vel[2]);
+            boolean setDir = setDirectionField(nmsArrow,
+                aim.dx / Math.sqrt(aim.dx * aim.dx + aim.dy * aim.dy + aim.dz * aim.dz),
+                aim.dy / Math.sqrt(aim.dx * aim.dx + aim.dy * aim.dy + aim.dz * aim.dz),
+                aim.dz / Math.sqrt(aim.dx * aim.dx + aim.dy * aim.dy + aim.dz * aim.dz));
 
             return setDelta || velocityFieldsSet > 0 || setDir;
         } catch (Exception e) {
@@ -215,11 +220,14 @@ public class BedrockSkeletonCore {
             String key = c.getName() + "#setDeltaMovement";
             Method cached = methodCache.get(key);
             if (cached != null) return cached;
-            try {
-                Method m = c.getDeclaredMethod("setDeltaMovement", vec3);
-                methodCache.put(key, m);
-                return m;
-            } catch (NoSuchMethodException ignored) {
+            for (Method m : c.getDeclaredMethods()) {
+                if (m.getName().equals("setDeltaMovement") && m.getParameterCount() == 1) {
+                    Class<?> paramType = m.getParameterTypes()[0];
+                    if (paramType.equals(vec3)) {
+                        methodCache.put(key, m);
+                        return m;
+                    }
+                }
             }
         }
         return null;
@@ -262,12 +270,19 @@ public class BedrockSkeletonCore {
         Class<?> vec3 = getVec3Class();
         if (vec3 != null) {
             try {
-                Field deltaField = findField(nmsArrow.getClass(), "deltaMovement");
-                if (deltaField != null) {
-                    deltaField.setAccessible(true);
-                    Object deltaVec = vec3.getConstructor(double.class, double.class, double.class)
-                            .newInstance(vx, vy, vz);
-                    deltaField.set(nmsArrow, deltaVec);
+                for (Class<?> c = nmsArrow.getClass(); c != null; c = c.getSuperclass()) {
+                    for (Field f : c.getDeclaredFields()) {
+                        if (f.getType().equals(vec3)) {
+                            f.setAccessible(true);
+                            Object existing = f.get(nmsArrow);
+                            if (existing != null) {
+                                Object newVec = vec3.getConstructor(double.class, double.class, double.class)
+                                        .newInstance(vx, vy, vz);
+                                f.set(nmsArrow, newVec);
+                                return;
+                            }
+                        }
+                    }
                 }
             } catch (Throwable ignored) {
             }
@@ -278,19 +293,8 @@ public class BedrockSkeletonCore {
         Class<?> vec3 = getVec3Class();
         if (vec3 == null) return false;
         try {
-            Field dirField = findField(nmsArrow.getClass(), "dir");
-            if (dirField != null) {
-                dirField.setAccessible(true);
-                Object dirVec = vec3.getConstructor(double.class, double.class, double.class)
-                        .newInstance(vx, vy, vz);
-                dirField.set(nmsArrow, dirVec);
-                return true;
-            }
-        } catch (Throwable ignored) {
-        }
-        try {
             Field ddField = findField(nmsArrow.getClass(), "dd");
-            if (ddField != null) {
+            if (ddField != null && ddField.getType().equals(vec3)) {
                 ddField.setAccessible(true);
                 Object ddVec = vec3.getConstructor(double.class, double.class, double.class)
                         .newInstance(vx, vy, vz);

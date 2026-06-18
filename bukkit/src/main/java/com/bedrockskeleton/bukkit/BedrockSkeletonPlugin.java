@@ -2,7 +2,6 @@ package com.bedrockskeleton.bukkit;
 
 import com.bedrockskeleton.BedrockSkeletonCore;
 import com.bedrockskeleton.config.AccuracyConfig;
-import org.bstats.bukkit.Metrics;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -23,9 +22,6 @@ public class BedrockSkeletonPlugin extends JavaPlugin {
 
         getCommand("brsk").setExecutor(new CommandHandler());
         getCommand("brsk").setTabCompleter(new BrskTabCompleter());
-
-        int pluginId = 99999;
-        new Metrics(this, pluginId);
 
         getServer().getPluginManager().registerEvents(new EventListener(this), this);
     }

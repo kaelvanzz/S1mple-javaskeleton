@@ -67,7 +67,9 @@ public class BrskCommandHandler implements CommandExecutor {
                     sender.sendMessage("§6§l[BedrockSkeleton]§r 重力补偿: §e" + config.enableGravityCompensation);
                     return true;
                 }
-                config.enableGravityCompensation = Boolean.parseBoolean(args[1]);
+                String value = args[1].toLowerCase();
+                boolean enable = value.equals("on") || value.equals("true") || value.equals("1");
+                config.enableGravityCompensation = enable;
                 inst.saveConfig();
                 sender.sendMessage("§6§l[BedrockSkeleton]§r 重力补偿: §e" + config.enableGravityCompensation);
             }
@@ -77,7 +79,9 @@ public class BrskCommandHandler implements CommandExecutor {
                             + " §7强度: §e" + String.format("%.1f", config.predictionStrength));
                     return true;
                 }
-                config.enableLeadPrediction = Boolean.parseBoolean(args[1]);
+                String value = args[1].toLowerCase();
+                boolean enable = value.equals("on") || value.equals("true") || value.equals("1");
+                config.enableLeadPrediction = enable;
                 if (args.length >= 3) {
                     try {
                         config.predictionStrength = Float.parseFloat(args[2]);
@@ -94,6 +98,7 @@ public class BrskCommandHandler implements CommandExecutor {
             }
             case "debug" -> {
                 config.showDebugMessages = !config.showDebugMessages;
+                inst.saveConfig();
                 sender.sendMessage("§6§l[BedrockSkeleton]§r 调试模式: §e" + (config.showDebugMessages ? "开启" : "关闭"));
             }
             default -> sender.sendMessage("§c未知命令. 使用 /brsk 查看帮助");

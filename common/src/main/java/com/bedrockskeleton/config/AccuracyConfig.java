@@ -27,11 +27,11 @@ public class AccuracyConfig {
     }
 
     private void initMobDefaults() {
-        mobTypeAccuracy.putIfAbsent("skeleton", 1.0f);
-        mobTypeAccuracy.putIfAbsent("stray", 1.0f);
-        mobTypeAccuracy.putIfAbsent("pillager", 0.8f);
-        mobTypeAccuracy.putIfAbsent("illusioner", 1.0f);
-        mobTypeAccuracy.putIfAbsent("bogged", 1.0f);
+        mobTypeAccuracy.putIfAbsent("skeleton", 2.0f);
+        mobTypeAccuracy.putIfAbsent("stray", 2.0f);
+        mobTypeAccuracy.putIfAbsent("pillager", 1.5f);
+        mobTypeAccuracy.putIfAbsent("illusioner", 2.0f);
+        mobTypeAccuracy.putIfAbsent("bogged", 2.0f);
     }
 
     public void setAccuracy(float level) {

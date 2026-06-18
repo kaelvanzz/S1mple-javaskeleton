@@ -1,22 +1,25 @@
 package com.bedrockskeleton.leaves;
 
-import com.bedrockskeleton.BedrockSkeletonCore;
 import com.bedrockskeleton.config.AccuracyConfig;
-import org.bukkit.Location;
 import org.bukkit.entity.Arrow;
-import org.bukkit.entity.Creature;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.util.Vector;
 
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class BrskEventListener implements Listener {
+
+    private static final float ARROW_SPEED = 3.0f;
+    private static final Set<UUID> PROCESSING = ConcurrentHashMap.newKeySet();
 
     private final BedrockSkeletonLeaves plugin;
 
@@ -24,123 +27,80 @@ public class BrskEventListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onEntityShootBow(EntityShootBowEvent event) {
-        AccuracyConfig config = plugin.getAccuracyConfig();
-        if (config.accuracyLevel <= 0f) return;
-
-        LivingEntity entity = event.getEntity();
-        if (entity instanceof org.bukkit.entity.Player) return;
-        if (!(entity instanceof Creature creature)) return;
-
-        LivingEntity target = creature.getTarget();
-        if (target == null || !target.isValid()) return;
-
-        String entityType = entity.getType().getKey().getKey();
-        float accuracy = config.getAccuracy(entityType);
-        if (accuracy <= 0f) {
-            if (config.showDebugMessages) {
-                BedrockSkeletonLeaves.getInstance().getLogger().info("[Debug] " + entityType + " skipped - accuracy=0");
-            }
-            return;
-        }
-
-        if (!(event.getProjectile() instanceof Arrow)) return;
-
-        float baseVelocity = 1.6f;
-
-        double shooterX = entity.getEyeLocation().getX();
-        double shooterY = entity.getEyeLocation().getY();
-        double shooterZ = entity.getEyeLocation().getZ();
-
-        double targetX = target.getEyeLocation().getX();
-        double targetY = target.getEyeLocation().getY();
-        double targetZ = target.getEyeLocation().getZ();
-
-        Vector tv = target.getVelocity();
-
-        double dx = targetX - shooterX;
-        double dy = targetY - shooterY;
-        double dz = targetZ - shooterZ;
-        double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        double targetSpeed = Math.sqrt(tv.getX() * tv.getX() + tv.getY() * tv.getY() + tv.getZ() * tv.getZ());
-
-        BedrockSkeletonCore.AimResult aim = BedrockSkeletonCore.computeAim(
-                config, accuracy,
-                shooterX, shooterY, shooterZ,
-                targetX, targetY, targetZ,
-                tv.getX(), tv.getY(), tv.getZ(),
-                baseVelocity);
-
-        if (aim == null) return;
-
-        double aimLen = Math.sqrt(aim.dx * aim.dx + aim.dy * aim.dy + aim.dz * aim.dz);
-        double aimYaw = Math.toDegrees(Math.atan2(-aim.dx, aim.dz));
-        double aimPitch = Math.toDegrees(Math.asin(aim.dy / aimLen));
-
-        boolean spawnOk = spawnAccurateArrow(entity, aim);
-
-        event.setCancelled(true);
-
-        if (config.showDebugMessages) {
-            BedrockSkeletonLeaves.getInstance().getLogger().info("[Debug] " + entityType
-                    + " dist=" + String.format("%.1f", dist)
-                    + " targetSpeed=" + String.format("%.3f", targetSpeed)
-                    + " aimDir=[" + String.format("%.2f", aim.dx/aimLen) + "," + String.format("%.2f", aim.dy/aimLen) + "," + String.format("%.2f", aim.dz/aimLen) + "]"
-                    + " aimYaw=" + String.format("%.1f", aimYaw) + " aimPitch=" + String.format("%.1f", aimPitch)
-                    + " inaccuracy=" + String.format("%.3f", aim.inaccuracy)
-                    + " velocity=" + String.format("%.2f", aim.velocity)
-                    + " spawnArrow=" + spawnOk);
-        }
-    }
-
-    private boolean spawnAccurateArrow(LivingEntity shooter, BedrockSkeletonCore.AimResult aim) {
+    private LivingEntity getTarget(LivingEntity shooter) {
         try {
-            Location startLoc = shooter.getEyeLocation().clone();
-            double aimLen = Math.sqrt(aim.dx * aim.dx + aim.dy * aim.dy + aim.dz * aim.dz);
-            double yaw = Math.toDegrees(Math.atan2(-aim.dx, aim.dz));
-            double pitch = Math.toDegrees(Math.asin(aim.dy / aimLen));
-            startLoc.setYaw((float) yaw);
-            startLoc.setPitch((float) pitch);
-
-            Arrow arrow = (Arrow) shooter.getWorld().spawnEntity(startLoc, org.bukkit.entity.EntityType.ARROW);
-
-            if (shooter instanceof ProjectileSource) {
-                arrow.setShooter((ProjectileSource) shooter);
-            }
-
-            double len = Math.sqrt(aim.dx * aim.dx + aim.dy * aim.dy + aim.dz * aim.dz);
-            double vx = aim.dx / len * aim.velocity;
-            double vy = aim.dy / len * aim.velocity;
-            double vz = aim.dz / len * aim.velocity;
-            Vector velocity = new Vector(vx, vy, vz);
-            arrow.setVelocity(velocity);
-
-            BedrockSkeletonLeaves.getInstance().getLogger().info("[ArrowDebug] Spawned at " + startLoc
-                    + " vel=" + String.format("%.3f,%.3f,%.3f", vx, vy, vz)
-                    + " aimDir=" + String.format("%.3f,%.3f,%.3f", aim.dx/len, aim.dy/len, aim.dz/len));
-
-            return true;
-        } catch (Exception e) {
-            BedrockSkeletonLeaves.getInstance().getLogger().warning("Failed to spawn accurate arrow: " + e.getMessage());
-            e.printStackTrace();
-            return false;
+            Object nms = shooter.getClass().getMethod("getHandle").invoke(shooter);
+            if (nms == null) return null;
+            Object nmsTarget = nms.getClass().getMethod("getTarget").invoke(nms);
+            if (nmsTarget == null) return null;
+            return (LivingEntity) nmsTarget.getClass().getMethod("getBukkitEntity").invoke(nmsTarget);
+        } catch (Exception ignored) {
         }
+        return null;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onProjectileLaunch(ProjectileLaunchEvent event) {
-        AccuracyConfig config = plugin.getAccuracyConfig();
-        if (config.accuracyLevel <= 0f) return;
-        if (config.showDebugMessages) {
-            plugin.getLogger().info("[Debug] ProjectileLaunchEvent: " + event.getEntity().getClass().getSimpleName()
-                    + " shooter=" + event.getEntity().getShooter());
+        if (event.isCancelled()) return;
+
+        Projectile proj = event.getEntity();
+        if (!(proj instanceof Arrow)) return;
+        if (!(proj.getShooter() instanceof LivingEntity shooter)) return;
+        if (shooter instanceof org.bukkit.entity.Player) return;
+        if (!PROCESSING.add(proj.getUniqueId())) return;
+
+        try {
+            AccuracyConfig config = plugin.getAccuracyConfig();
+            if (config.accuracyLevel <= 0f) return;
+
+            String entityType = shooter.getType().getKey().getKey();
+            float accuracy = config.getAccuracy(entityType);
+            if (accuracy <= 0f) return;
+
+            LivingEntity target = getTarget(shooter);
+            if (target == null || !target.isValid()) return;
+
+            Vector tv = target.getVelocity();
+            double sx = shooter.getEyeLocation().getX();
+            double sy = shooter.getEyeLocation().getY();
+            double sz = shooter.getEyeLocation().getZ();
+            double tx = target.getEyeLocation().getX();
+            double ty = target.getEyeLocation().getY();
+            double tz = target.getEyeLocation().getZ();
+
+            double dx = tx - sx;
+            double dy = ty - sy;
+            double dz = tz - sz;
+            double hDist = Math.sqrt(dx * dx + dz * dz);
+            if (hDist < 0.01) return;
+
+            double flightTime = hDist / ARROW_SPEED;
+            if (flightTime > 100) flightTime = 100;
+
+            double leadScale = config.enableLeadPrediction ? config.predictionStrength : 0.0;
+            double ax = tx + tv.getX() * flightTime * leadScale;
+            double ay = ty + tv.getY() * flightTime * leadScale;
+            double az = tz + tv.getZ() * flightTime * leadScale;
+
+            double vx = ax - sx;
+            double vy = ay - sy;
+            double vz = az - sz;
+            double len = Math.sqrt(vx * vx + vy * vy + vz * vz);
+            if (len < 0.01) return;
+
+            vx = vx / len * ARROW_SPEED;
+            vy = vy / len * ARROW_SPEED;
+            vz = vz / len * ARROW_SPEED;
+
+            proj.setVelocity(new Vector(vx, vy, vz));
+        } finally {
+            PROCESSING.remove(proj.getUniqueId());
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onProjectileHit(ProjectileHitEvent event) {
-        AccuracyConfig config = BedrockSkeletonLeaves.getInstance().getAccuracyConfig();
+        AccuracyConfig config = plugin.getAccuracyConfig();
         if (!config.showDebugMessages || config.accuracyLevel <= 0f) return;
 
         ProjectileSource shooter = event.getEntity().getShooter();

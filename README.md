@@ -1,249 +1,74 @@
 # Bedrock Skeleton
 
-让 Minecraft Java 版骷髅弓箭手拥有基岩版般超高瞄准精度的插件/模组。
+让 Java 版的骷髅、流浪者、沼骸和其他弓箭生物使用更接近基岩版的射击逻辑。
 
-**版本: 1.2.0** | 支持 Minecraft **1.20.5** / **1.21.4 - 1.21.11**
+当前主项目以 Java 21 + Minecraft 1.21.11 为 NeoForge 构建基线。Bukkit/Paper 插件按 1.20 API 编译，目标是让同一个 JAR 覆盖 Minecraft 1.20.5 到 1.21.11；NeoForge 必须按 Minecraft 版本分别构建。
 
-**让 Java 版玩家感受一下基岩版玩家的痛！**
+## 模块
 
-## 功能特性
+- `common`: 配置和预判、重力补偿、散布计算
+- `bukkit`: Paper/Spigot/Bukkit 插件，通过 `ProjectileLaunchEvent` 修正已生成箭矢
+- `fabric`: Fabric 1.21.11 模组，通过 Mixin 修正骷髅射击散布
+- `neoforge`: NeoForge 1.21.11 服务端 Mixin，覆盖原版骷髅射击入口
 
-- **智能目标预判** - 预测目标移动轨迹并提前瞄准，可调节强度
-- **重力补偿** - 根据距离自动补偿箭矢下坠
-- **可调精度等级** - 0-2 精细调控
-- **按生物类型配置** - 不同生物独立设置精度
-- **精准箭矢生成** - 使用服务端 API 直接生成精确方向的箭矢
-- 支持多种服务端和客户端平台
-- 命令行实时调整参数
-- 完全服务端/客户端分离，互不依赖
+旧的 Fabric、Forge、Quilt、Leaves、Purpur 和实验性构建目录已从主项目移除，避免多个实现互相漂移。`bedrock-skeleton` 和 `bedrock-skeleton-client` 是历史副本，不参与当前构建。
 
-## 命令
+## 构建
 
-```
-/brsk accuracy <0-2>        设置全局瞄准精度 (0=Java默认, 2=基岩版精度)
-/brsk mob <类型> <0-2>     设置指定生物的精度
-/brsk predict <on|off> [强度]  开启/关闭移动预判 (强度 0.1-2.0)
-/brsk gravity <on|off>     开启/关闭重力补偿
-/brsk reload               重载配置
-/brsk debug                切换调试模式
+环境要求：JDK 21、Gradle Wrapper、可访问 Maven 仓库。
+
+```text
+gradlew.bat clean build
 ```
 
-**精度等级说明**:
-- `0` - Java 版默认精度
-- `1` - 中等精度
-- `2` - 基岩版超高精度
+只构建 Paper 插件：
 
-**预判说明**:
-- 基岩版骷髅会预测目标移动轨迹并提前瞄准
-- 开启预判后，骷髅会根据目标移动速度和方向计算拦截点
-- `predictionStrength` 默认 0.8，可调整为 0.1-2.0
-
-## 产物列表
-
-### 服务端插件 (构建后位于各模块 `build/libs/`)
-
-| 模块 | 文件 | 适用平台 |
-|------|------|----------|
-| `bukkit/` | `BedrockSkeleton-Bukkit-1.2.0.jar` | Paper / Spigot / Bukkit |
-| `leaves/` | `BedrockSkeleton-Leaves-1.2.0.jar` | Leaves |
-| `purpur/` | `BedrockSkeleton-Purpur-1.2.0.jar` | Purpur |
-
-### 客户端模组 (需在对应平台 IDE 中构建)
-
-| 目录 | 适用平台 | 构建方式 |
-|------|----------|----------|
-| `fabric/` | Fabric | 在 IntelliJ IDEA 中导入 Gradle 项目，构建 `:fabric:jar` |
-| `forge/` | Forge | 在 IntelliJ IDEA 中导入 Gradle 项目，构建 `:forge:jar` |
-| `neoforge/` | NeoForge | 在 IntelliJ IDEA 中导入 Gradle 项目，构建 `:neoforge:jar` |
-| `quilt/` | Quilt | 在 IntelliJ IDEA 中导入 Gradle 项目，构建 `:quilt:jar` |
-
-> **注意**：客户端模组需要使用 **IntelliJ IDEA** 和对应的平台插件（Fabric Loom/NeoGradle）才能正确构建。命令行构建需要特殊配置 Java 版本。
-
-## 服务端部署
-
-### Paper / Spigot / Bukkit
-
-1. 下载 `BedrockSkeleton-Bukkit-1.2.0.jar`
-2. 放入服务器的 `plugins/` 目录
-3. 重启服务器
-4. 使用 `/brsk accuracy 2` 体验基岩版精度
-
-### Leaves
-
-1. 下载 `BedrockSkeleton-Leaves-1.2.0.jar`
-2. 放入服务器的 `plugins/` 目录
-3. 重启服务器
-4. 使用 `/brsk predict on` 开启移动预判
-
-### Purpur
-
-1. 下载 `BedrockSkeleton-Purpur-1.2.0.jar`
-2. 放入服务器的 `plugins/` 目录
-3. 重启服务器
-
-## 服务端插件编译
-
-### 环境要求
-
-- JDK 21
-- Gradle 8.11+
-
-### 编译服务端插件
-
-```bash
-# 克隆项目
-git clone https://github.com/bedrockskeleton/bedrock-skeleton.git
-cd bedrock-skeleton
-
-# 构建所有服务端插件 (排除客户端模块以避免 Fabric Loom 问题)
-# 需要先注释掉 settings.gradle.kts 中的客户端模块
-./gradlew :common:build :bukkit:build :leaves:build :purpur:build
+```text
+gradlew.bat :common:build :bukkit:jar
 ```
 
-构建产物位置：
+只编译 NeoForge 1.21.11：
+
+```text
+gradlew.bat :neoforge:build
+```
+
+产物位于：
+
 - `bukkit/build/libs/BedrockSkeleton-Bukkit-1.2.0.jar`
-- `leaves/build/libs/BedrockSkeleton-Leaves-1.2.0.jar`
-- `purpur/build/libs/BedrockSkeleton-Purpur-1.2.0.jar`
+- `neoforge/build/libs/BedrockSkeleton-NeoForge-1.2.0.jar`
+- `fabric/build/libs/BedrockSkeleton-Fabric-1.2.0.jar`
 
-## 客户端模组编译
+## Bukkit 命令
 
-### 环境要求
-
-- JDK 21
-- Gradle 8.11+
-- IntelliJ IDEA (推荐)
-
-### 编译步骤
-
-```bash
-# 克隆项目
-git clone https://github.com/bedrockskeleton/bedrock-skeleton.git
-cd bedrock-skeleton
-
-# 编译 Fabric 模组
-./gradlew :fabric:jar
-
-# 编译 Forge 模组
-./gradlew :forge:jar
-
-# 编译 NeoForge 模组
-./gradlew :neoforge:jar
-
-# 编译 Quilt 模组
-./gradlew :quilt:jar
+```text
+/brsk
+/brsk on|off
+/brsk accuracy <0-2>
+/brsk mob <类型> <0-2>
+/brsk predict <on|off> [0.1-2.0]
+/brsk gravity <on|off>
+/brsk debug
+/brsk reload
 ```
 
-### 安装客户端模组
+精度 `2` 表示接近无散布，`0` 表示不由插件修正。默认配置对 skeleton、stray、bogged 和 wither_skeleton 使用 `2.0`，pillager 使用 `1.6`。
 
-编译完成后，模组 jar 文件位于各模块的 `build/libs/` 目录：
-- `fabric/build/libs/BedrockSkeleton-Fabric-*.jar`
-- `forge/build/libs/BedrockSkeleton-Forge-*.jar`
-- `neoforge/build/libs/BedrockSkeleton-NeoForge-*.jar`
-- `quilt/build/libs/BedrockSkeleton-Quilt-*.jar`
+配置文件：`plugins/BedrockSkeleton/config.json`。
 
-将对应的模组文件放入游戏 mods 目录即可。
+## 版本兼容
 
-## 项目结构
+- Bukkit/Paper：使用 `api-version: 1.20`，只依赖 Bukkit 1.20 以后仍存在的 API，目标为一个 JAR 覆盖 1.20.5–1.21.11。需要在实际 Paper 版本上验证事件行为。
+- NeoForge：必须按 Minecraft 版本单独构建。1.20.5、1.21.4、1.21.11 的 NeoForge 依赖、类路径和 Mixin 映射不同，不能共用一个运行时 JAR。
+- Fabric：当前提供 1.21.11 构建。Fabric API 和 Loom 也需要按 Minecraft 版本匹配，不能用 1.21.11 JAR 直接放到旧版本。
+- Forge：Minecraft 1.21.11 没有官方 Forge 发行线；原历史 `forge/` 实际使用 NeoForge UserDev，不是真正的 Forge 模块，因此没有伪造一个 Forge 产物。
 
-```
-bedrock-skeleton/
-├── common/              # 共享代码（服务端和客户端共用）
-│   └── src/main/java/com/bedrockskeleton/
-│       ├── BedrockSkeletonCore.java    # 核心逻辑（瞄准计算、箭矢重定向）
-│       └── config/
-│           └── AccuracyConfig.java      # 配置类
-├── platform/            # 客户端平台共享代码
-│   └── src/main/java/com/bedrockskeleton/platform/
-│       ├── PlatformConfig.java         # 平台配置
-│       ├── PlatformInit.java           # 平台初始化
-│       └── mixin/
-│           ├── MixinArrow.java        # 箭矢 Mixin
-│           └── MixinLivingEntity.java  # 生物 Mixin
-├── bukkit/             # Bukkit/Paper 服务端插件
-├── leaves/             # Leaves 服务端插件
-├── purpur/             # Purpur 服务端插件
-├── fabric/             # Fabric 客户端模组
-├── forge/              # Forge 客户端模组
-├── neoforge/           # NeoForge 客户端模组
-└── quilt/              # Quilt 客户端模组
-```
+## 设计限制
 
-### 服务端插件架构
-
-服务端插件通过 `EntityShootBowEvent` 拦截骷髅射箭事件：
-1. 计算到目标的方向向量
-2. 根据预判和重力补偿调整瞄准点
-3. 生成新的精准箭矢替换原箭矢
-
-### 客户端模组架构
-
-客户端模组使用 Mixin 直接修改游戏逻辑：
-- `MixinArrow.getInaccuracy()` - 修改箭矢散布
-- `MixinLivingEntity.performRangedAttack()` - 修改骷髅瞄准角度
-- `MixinLivingEntity.getProjectileAimOffset()` - 调整瞄准偏移
-
-## 配置文件
-
-插件会自动在数据目录下生成 `config.json`：
-
-```json
-{
-  "accuracyLevel": 1.0,
-  "showDebugMessages": false,
-  "enableLeadPrediction": true,
-  "predictionStrength": 0.8,
-  "enableGravityCompensation": true,
-  "arrowGravity": 0.03,
-  "arrowDrag": 0.99,
-  "mobTypeAccuracy": {
-    "skeleton": 1.0,
-    "stray": 1.0,
-    "pillager": 0.8,
-    "illusioner": 1.0,
-    "bogged": 1.0
-  }
-}
-```
-
-**配置说明**：
-| 字段 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `accuracyLevel` | float | 1.0 | 全局精度 (0-2) |
-| `showDebugMessages` | boolean | false | 显示调试信息 |
-| `enableLeadPrediction` | boolean | true | 启用移动预判 |
-| `predictionStrength` | float | 0.8 | 预判强度 (0.1-2.0) |
-| `enableGravityCompensation` | boolean | true | 启用重力补偿 |
-| `arrowGravity` | float | 0.03 | 箭矢重力值 |
-| `mobTypeAccuracy` | map | - | 各生物独立精度 |
-
-## 权限
-
-| 权限节点 | 说明 | 默认 |
-|----------|------|------|
-| `bedrockskeleton.command` | 使用 brsk 命令 | OP |
-
-## 已知问题
-
-- 客户端模组在 Java 25 环境下编译可能需要使用 Java 21
-- Fabric/NeoForge/Quilt 模组需要各自平台的开发环境
-- 服务端插件需要网络环境下载 Paper API 依赖
-
-## 基岩版与 Java 版差异
-
-本插件尝试复刻基岩版骷髅的以下特性：
-
-| 特性 | Java 版 | 基岩版 | 本插件支持 |
-|------|---------|--------|-----------|
-| 瞄准精度 | 低（高散布） | 高（几乎无散布） | ✅ (可配置 0-2) |
-| 移动预判 | 无 | 有 | ✅ (`/brsk predict on`) |
-| 重力补偿 | 无 | 有 | ✅ (`/brsk gravity on`) |
-| 躲避行为 | 会左右后撤步 | 固定位置射箭 | ❌ (需要 AI 修改) |
-| 射箭速度 | 较慢 | 更快 | ❌ (需要修改攻击冷却) |
+- 预判使用目标当前速度，无法保证目标突然改变方向时仍然命中。
+- 重力补偿使用箭矢的近似飞行时间；地形遮挡、盾牌和目标碰撞箱仍由游戏原版处理。
+- Bukkit 插件和 NeoForge 模组应二选一安装，不要在同一服务器同时启用。
 
 ## 许可证
 
 MIT License
-
-## 作者
-
-BedrockSkeleton

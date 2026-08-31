@@ -1,25 +1,19 @@
 rootProject.name = "bedrock-skeleton"
 
 include("common")
-include("platform")
 include("bukkit")
-include("leaves")
-include("purpur")
-// include("fabric")
-// include("forge")
-// include("neoforge")
-// include("quilt")
+include("fabric")
+include("neoforge")
 
 pluginManagement {
     repositories {
         gradlePluginPortal()
         maven("https://maven.neoforged.net/releases")
         maven("https://maven.fabricmc.net/")
-        maven("https://maven.quiltmc.org/repository/quilt/")
     }
     plugins {
-        id("fabric-loom") version "1.9.2" apply false
-        id("net.neoforged.gradle.userdev") version "7.0.142" apply false
+        id("net.neoforged.gradle.userdev") version "7.1.38" apply false
+        id("fabric-loom") version "1.13.3" apply false
     }
 }
 

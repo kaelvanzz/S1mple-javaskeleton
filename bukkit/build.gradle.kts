@@ -1,7 +1,3 @@
-plugins {
-    id("com.github.johnrengelman.shadow") version "8.1.1"
-}
-
 val paperApiVersion: String by properties
 
 repositories {
@@ -10,27 +6,27 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperApiVersion")
-
     implementation(project(":common"))
-
-    implementation("org.bstats:bstats-bukkit:3.0.2")
+    implementation("com.google.code.gson:gson:2.10.1")
 }
 
 tasks {
-    shadowJar {
-        archiveBaseName.set("BedrockSkeleton-Bukkit")
-        archiveClassifier.set("")
-        dependencies {
-            include(project(":common"))
-            include(dependency("org.bstats:bstats-bukkit:3.0.2"))
+    processResources {
+        val modVersion = project.version.toString()
+        inputs.property("version", modVersion)
+        filesMatching("plugin.yml") {
+            expand("version" to modVersion)
         }
-    }
-
-    build {
-        dependsOn(shadowJar)
     }
 
     jar {
         archiveBaseName.set("BedrockSkeleton-Bukkit")
+        archiveClassifier.set("")
+        from(project(":common").sourceSets.main.get().output)
+        from(configurations.runtimeClasspath.get()
+            .filter { it.name.startsWith("gson-") }
+            .map { zipTree(it) }) {
+            exclude("META-INF/**")
+        }
     }
 }

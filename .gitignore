@@ -3,5 +3,15 @@
 .gradle/
 build/
 dist/
+dist-1.20.5/
 *.log
+*.jar
+.idea/
+*.iml
+*.ipr
+*.iws
+client-build/
+fdd-xplat-build/
+*.pyc
+__pycache__/
 

@@ -1,107 +1,193 @@
 package com.bedrockskeleton.bukkit;
 
+import com.bedrockskeleton.BedrockSkeletonCore;
 import com.bedrockskeleton.config.AccuracyConfig;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class CommandHandler implements CommandExecutor {
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Stream;
+
+public class CommandHandler implements CommandExecutor, TabCompleter {
+
+    private static final List<String> ROOT = List.of(
+            "on", "off", "accuracy", "mob", "predict", "gravity", "debug", "reload"
+    );
+
+    private final BedrockSkeletonPlugin plugin;
+
+    public CommandHandler(BedrockSkeletonPlugin plugin) {
+        this.plugin = plugin;
+    }
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
+        AccuracyConfig config = plugin.getAccuracyConfig();
+
         if (args.length == 0) {
-            sender.sendMessage("§6§l[BedrockSkeleton]§r 高精度骷髅弓箭手插件");
-            sender.sendMessage("§e/brsk accuracy <0-2> §7- 设置全局精度 (0=Java默认, 2=基岩版精度)");
-            sender.sendMessage("§e/brsk mob <生物类型> <0-2> §7- 设置单个生物精度");
-            sender.sendMessage("§e/brsk gravity <on|off> §7- 切换重力补偿");
-            sender.sendMessage("§e/brsk predict <on|off> [强度] §7- 切换预判");
-            sender.sendMessage("§e/brsk reload §7- 重载配置");
-            sender.sendMessage("§e/brsk debug §7- 切换调试模式");
+            sender.sendMessage("§6[BedrockSkeleton]§r 基岩版骷髅瞄准");
+            sender.sendMessage("§7状态: " + (config.enabled ? "§a开启" : "§c关闭")
+                    + " §7精度: §e" + fmt(config.accuracyLevel)
+                    + " §7预判: " + onOff(config.enableLeadPrediction)
+                    + " §7重力: " + onOff(config.enableGravityCompensation));
+            sender.sendMessage("§e/brsk on|off");
+            sender.sendMessage("§e/brsk accuracy <0-2>");
+            sender.sendMessage("§e/brsk mob <类型> <0-2>");
+            sender.sendMessage("§e/brsk predict <on|off> [0.1-2.0]");
+            sender.sendMessage("§e/brsk gravity <on|off>");
+            sender.sendMessage("§e/brsk debug | reload");
             return true;
         }
 
-        BedrockSkeletonPlugin inst = BedrockSkeletonPlugin.getInstance();
-        AccuracyConfig config = inst.getAccuracyConfig();
-
-        switch (args[0].toLowerCase()) {
+        switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "on" -> {
+                config.enabled = true;
+                plugin.saveAccuracyConfig();
+                sender.sendMessage("§6[BedrockSkeleton]§r §a已开启基岩版瞄准");
+            }
+            case "off" -> {
+                config.enabled = false;
+                plugin.saveAccuracyConfig();
+                sender.sendMessage("§6[BedrockSkeleton]§r §c已关闭，恢复 Java 原版散布");
+            }
             case "accuracy" -> {
                 if (args.length < 2) {
-                    sender.sendMessage("§6§l[BedrockSkeleton]§r 当前全局精度: §e" + String.format("%.1f", config.accuracyLevel));
+                    sender.sendMessage("§6[BedrockSkeleton]§r 当前精度: §e" + fmt(config.accuracyLevel));
                     return true;
                 }
-                try {
-                    float level = Float.parseFloat(args[1]);
-                    if (level < 0 || level > 2) {
-                        sender.sendMessage("§c精度值必须在 0 到 2 之间");
-                        return true;
-                    }
-                    config.setAccuracy(level);
-                    inst.saveConfig();
-                    sender.sendMessage("§6§l[BedrockSkeleton]§r 全局精度已设置为: §e" + String.format("%.1f", level));
-                } catch (NumberFormatException e) {
-                    sender.sendMessage("§c无效的数字: " + args[1]);
+                Float level = parseLevel(args[1]);
+                if (level == null) {
+                    sender.sendMessage("§c精度必须是 0 到 2 的数字");
+                    return true;
                 }
+                config.setAccuracy(level);
+                plugin.saveAccuracyConfig();
+                sender.sendMessage("§6[BedrockSkeleton]§r 全局精度: §e" + fmt(config.accuracyLevel));
             }
             case "mob" -> {
                 if (args.length < 3) {
-                    sender.sendMessage("§c用法: /brsk mob <生物类型> <0-2>");
+                    sender.sendMessage("§c用法: /brsk mob <类型> <0-2>");
                     return true;
                 }
-                try {
-                    float level = Float.parseFloat(args[2]);
-                    if (level < 0 || level > 2) {
-                        sender.sendMessage("§c精度值必须在 0 到 2 之间");
-                        return true;
-                    }
-                    config.setMobAccuracy(args[1], level);
-                    inst.saveConfig();
-                    sender.sendMessage("§6§l[BedrockSkeleton]§r " + args[1] + " 精度已设置为: §e" + String.format("%.1f", level));
-                } catch (NumberFormatException e) {
-                    sender.sendMessage("§c无效的数字: " + args[2]);
-                }
-            }
-            case "gravity" -> {
-                if (args.length < 2) {
-                    sender.sendMessage("§6§l[BedrockSkeleton]§r 重力补偿: §e" + config.enableGravityCompensation);
+                Float level = parseLevel(args[2]);
+                if (level == null) {
+                    sender.sendMessage("§c精度必须是 0 到 2 的数字");
                     return true;
                 }
-                String value = args[1].toLowerCase();
-                boolean enable = value.equals("on") || value.equals("true") || value.equals("1");
-                config.enableGravityCompensation = enable;
-                inst.saveConfig();
-                sender.sendMessage("§6§l[BedrockSkeleton]§r 重力补偿: §e" + config.enableGravityCompensation);
+                String type = args[1].toLowerCase(Locale.ROOT);
+                config.setMobAccuracy(type, level);
+                plugin.saveAccuracyConfig();
+                sender.sendMessage("§6[BedrockSkeleton]§r " + type + " 精度: §e" + fmt(level));
             }
             case "predict" -> {
                 if (args.length < 2) {
-                    sender.sendMessage("§6§l[BedrockSkeleton]§r 预判: §e" + config.enableLeadPrediction
-                            + " §7强度: §e" + String.format("%.1f", config.predictionStrength));
+                    sender.sendMessage("§c用法: /brsk predict <on|off> [强度]");
                     return true;
                 }
-                String value = args[1].toLowerCase();
-                boolean enable = value.equals("on") || value.equals("true") || value.equals("1");
-                config.enableLeadPrediction = enable;
+                Boolean on = parseToggle(args[1]);
+                if (on == null) {
+                    sender.sendMessage("§c用法: /brsk predict <on|off> [强度]");
+                    return true;
+                }
+                config.enableLeadPrediction = on;
                 if (args.length >= 3) {
                     try {
-                        config.predictionStrength = Float.parseFloat(args[2]);
-                    } catch (NumberFormatException ignored) {
+                        config.predictionStrength = (float) BedrockSkeletonCore.clamp(
+                                Float.parseFloat(args[2]), 0.1, 2.0);
+                    } catch (NumberFormatException e) {
+                        sender.sendMessage("§c强度必须是 0.1 到 2.0");
+                        return true;
                     }
                 }
-                inst.saveConfig();
-                sender.sendMessage("§6§l[BedrockSkeleton]§r 预判: §e" + config.enableLeadPrediction
-                        + " §7强度: §e" + String.format("%.1f", config.predictionStrength));
+                plugin.saveAccuracyConfig();
+                sender.sendMessage("§6[BedrockSkeleton]§r 预判: " + onOff(config.enableLeadPrediction)
+                        + " §7强度: §e" + fmt(config.predictionStrength));
             }
-            case "reload" -> {
-                inst.reloadAccuracyConfig();
-                sender.sendMessage("§6§l[BedrockSkeleton]§r 配置已重载");
+            case "gravity" -> {
+                if (args.length < 2) {
+                    sender.sendMessage("§c用法: /brsk gravity <on|off>");
+                    return true;
+                }
+                Boolean on = parseToggle(args[1]);
+                if (on == null) {
+                    sender.sendMessage("§c用法: /brsk gravity <on|off>");
+                    return true;
+                }
+                config.enableGravityCompensation = on;
+                plugin.saveAccuracyConfig();
+                sender.sendMessage("§6[BedrockSkeleton]§r 重力补偿: " + onOff(config.enableGravityCompensation));
             }
             case "debug" -> {
                 config.showDebugMessages = !config.showDebugMessages;
-                sender.sendMessage("§6§l[BedrockSkeleton]§r 调试模式: §e" + (config.showDebugMessages ? "开启" : "关闭"));
+                plugin.saveAccuracyConfig();
+                sender.sendMessage("§6[BedrockSkeleton]§r 调试: " + onOff(config.showDebugMessages));
             }
-            default -> sender.sendMessage("§c未知命令. 使用 /brsk 查看帮助");
+            case "reload" -> {
+                plugin.loadAccuracyConfig();
+                sender.sendMessage("§6[BedrockSkeleton]§r 配置已重载");
+            }
+            default -> sender.sendMessage("§c未知命令. 使用 §e/brsk §c查看帮助");
         }
         return true;
+    }
+
+    @Override
+    public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
+                                                @NotNull String alias, @NotNull String[] args) {
+        if (args.length == 1) {
+            return prefix(ROOT.stream(), args[0]);
+        }
+        if (args.length == 2) {
+            return switch (args[0].toLowerCase(Locale.ROOT)) {
+                case "accuracy" -> prefix(Stream.of("0", "1", "2"), args[1]);
+                case "mob" -> prefix(BedrockSkeletonCore.RANGED_MOBS.stream(), args[1]);
+                case "predict", "gravity" -> prefix(Stream.of("on", "off"), args[1]);
+                default -> List.of();
+            };
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("mob")) {
+            return prefix(Stream.of("0", "1", "2"), args[2]);
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("predict")) {
+            return prefix(Stream.of("0.5", "1.0", "1.5"), args[2]);
+        }
+        return List.of();
+    }
+
+    private static List<String> prefix(Stream<String> values, String token) {
+        String t = token.toLowerCase(Locale.ROOT);
+        return values.filter(s -> s.startsWith(t)).toList();
+    }
+
+    private static Float parseLevel(String raw) {
+        try {
+            float v = Float.parseFloat(raw);
+            if (v < 0f || v > 2f) return null;
+            return v;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static Boolean parseToggle(String raw) {
+        return switch (raw.toLowerCase(Locale.ROOT)) {
+            case "on", "true", "1" -> true;
+            case "off", "false", "0" -> false;
+            default -> null;
+        };
+    }
+
+    private static String onOff(boolean v) {
+        return v ? "§a开" : "§c关";
+    }
+
+    private static String fmt(float v) {
+        return String.format(Locale.ROOT, "%.1f", v);
     }
 }

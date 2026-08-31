@@ -3,52 +3,59 @@ package com.bedrockskeleton.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class AccuracyConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    public float accuracyLevel = 1.0f;
+    public boolean enabled = true;
     public boolean showDebugMessages = false;
-    public boolean enableLeadPrediction = true;
-    public float predictionStrength = 0.8f;
+    public float accuracyLevel = 2.0f;
     public boolean enableGravityCompensation = true;
-    public float arrowGravity = 0.03f;
-    public float arrowDrag = 0.99f;
-    public Map<String, Float> mobTypeAccuracy = new HashMap<>();
+    public boolean enableLeadPrediction = true;
+    public float predictionStrength = 1.0f;
+    public Map<String, Float> mobAccuracy = new ConcurrentHashMap<>();
 
     public AccuracyConfig() {
-        initMobDefaults();
+        mobAccuracy.put("skeleton", 2.0f);
+        mobAccuracy.put("stray", 2.0f);
+        mobAccuracy.put("bogged", 2.0f);
+        mobAccuracy.put("wither_skeleton", 2.0f);
+        mobAccuracy.put("illusioner", 2.0f);
+        mobAccuracy.put("pillager", 1.6f);
     }
 
-    private void initMobDefaults() {
-        mobTypeAccuracy.putIfAbsent("skeleton", 2.0f);
-        mobTypeAccuracy.putIfAbsent("stray", 2.0f);
-        mobTypeAccuracy.putIfAbsent("pillager", 1.5f);
-        mobTypeAccuracy.putIfAbsent("illusioner", 2.0f);
-        mobTypeAccuracy.putIfAbsent("bogged", 2.0f);
+    public float getAccuracy(String entityType) {
+        if (entityType != null) {
+            Float mobLevel = mobAccuracy.get(entityType.toLowerCase());
+            if (mobLevel != null) return clamp(mobLevel);
+        }
+        return clamp(accuracyLevel);
     }
 
     public void setAccuracy(float level) {
-        this.accuracyLevel = Math.max(0f, Math.min(2f, level));
+        this.accuracyLevel = clamp(level);
+        for (String key : mobAccuracy.keySet()) {
+            mobAccuracy.put(key, this.accuracyLevel);
+        }
     }
 
-    public void setMobAccuracy(String mobType, float level) {
-        mobTypeAccuracy.put(mobType.toLowerCase(Locale.ROOT), Math.max(0f, Math.min(2f, level)));
+    public void setMobAccuracy(String entityType, float level) {
+        mobAccuracy.put(entityType.toLowerCase(), clamp(level));
     }
 
-    public float getAccuracy(String mobType) {
-        Float specific = mobTypeAccuracy.get(mobType.toLowerCase(Locale.ROOT));
-        if (specific != null) return specific;
-        return accuracyLevel;
+    public static float clamp(float level) {
+        return Math.max(0f, Math.min(2f, level));
     }
 
     public void save(Path configPath) throws IOException {
+        Files.createDirectories(configPath.getParent());
         try (Writer writer = Files.newBufferedWriter(configPath)) {
             GSON.toJson(this, writer);
         }
@@ -60,15 +67,16 @@ public class AccuracyConfig {
             config.save(configPath);
             return config;
         }
-
         try (Reader reader = Files.newBufferedReader(configPath)) {
             AccuracyConfig loaded = GSON.fromJson(reader, AccuracyConfig.class);
-            if (loaded.mobTypeAccuracy == null) {
-                loaded.mobTypeAccuracy = new HashMap<>();
+            if (loaded == null) return new AccuracyConfig();
+            if (loaded.mobAccuracy == null) {
+                loaded.mobAccuracy = new ConcurrentHashMap<>();
+            } else {
+                loaded.mobAccuracy = new ConcurrentHashMap<>(loaded.mobAccuracy);
             }
-            loaded.initMobDefaults();
-            if (loaded.arrowGravity <= 0f) loaded.arrowGravity = 0.03f;
-            if (loaded.arrowDrag <= 0f) loaded.arrowDrag = 0.99f;
+            loaded.accuracyLevel = clamp(loaded.accuracyLevel);
+            loaded.predictionStrength = Math.max(0f, Math.min(2f, loaded.predictionStrength));
             return loaded;
         }
     }

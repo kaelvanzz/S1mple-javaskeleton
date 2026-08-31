@@ -1,8 +1,14 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.bedrockskeleton.platform.mixin",
+  "package": "com.bedrockskeleton.neoforge.mixin",
   "compatibilityLevel": "JAVA_21",
-  "server": ["MixinArrow", "MixinLivingEntity"],
-  "injectors": { "defaultRequire": 1 }
+  "server": [
+    "MixinArrow",
+    "MixinLivingEntity",
+    "MixinSkeleton"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

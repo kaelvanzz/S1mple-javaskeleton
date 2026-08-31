@@ -1,17 +1,17 @@
 name: BedrockSkeleton
 version: ${version}
 main: com.bedrockskeleton.bukkit.BedrockSkeletonPlugin
-api-version: '1.21'
+api-version: '1.20'
 authors:
   - BedrockSkeleton
-description: Brings Bedrock Edition's high arrow accuracy to Java Edition skeletons
+description: Brings Bedrock Edition high arrow accuracy to Java Edition skeletons
 website: https://github.com/bedrockskeleton/bedrock-skeleton
 
 commands:
   brsk:
     description: BedrockSkeleton main command
     permission: bedrockskeleton.command
-    usage: /brsk <accuracy|reload|debug>
+    usage: /brsk [on|off|accuracy|mob|predict|gravity|debug|reload]
 
 permissions:
   bedrockskeleton.command:

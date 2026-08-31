@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.bedrockskeleton.fabric.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["MixinSkeleton", "MobGoalSelectorAccessor"],
+  "injectors": {"defaultRequire": 1}
+}

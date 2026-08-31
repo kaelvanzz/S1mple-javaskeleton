@@ -3,26 +3,19 @@
   "id": "bedrockskeleton",
   "version": "${version}",
   "name": "Bedrock Skeleton",
-  "description": "Brings Bedrock Edition's high arrow accuracy to Java Edition",
+  "description": "Bedrock-like ranged mob accuracy",
   "authors": ["BedrockSkeleton"],
-  "contact": {
-    "homepage": "https://github.com/bedrockskeleton/bedrock-skeleton",
-    "issues": "https://github.com/bedrockskeleton/bedrock-skeleton/issues"
-  },
   "license": "MIT",
-  "icon": "assets/bedrockskeleton/icon.png",
   "environment": "*",
   "entrypoints": {
-    "client": ["com.bedrockskeleton.fabric.BedrockSkeletonFabric"],
-    "init": ["com.bedrockskeleton.fabric.BedrockSkeletonFabric"]
+    "main": ["com.bedrockskeleton.fabric.BedrockSkeletonFabric"]
   },
-  "mixins": [
-    "bedrockskeleton.mixin.json"
-  ],
+  "mixins": ["bedrockskeleton.fabric.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.15.0",
-    "minecraft": ">=1.21",
-    "java": ">=21",
-    "fabric-api": "*"
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.11",
+    "fabric-command-api-v2": "*",
+    "fabric-lifecycle-events-v1": "*",
+    "java": ">=21"
   }
 }

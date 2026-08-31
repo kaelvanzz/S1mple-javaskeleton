@@ -1,6 +1,5 @@
 plugins {
     `java-library`
-    `maven-publish`
 }
 
 java {
@@ -14,12 +13,4 @@ dependencies {
 
 tasks.withType<Jar> {
     archiveBaseName.set("bedrockskeleton-common")
-}
-
-publishing {
-    publications {
-        create<MavenPublication>("maven") {
-            from(components["java"])
-        }
-    }
 }

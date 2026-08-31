@@ -1,8 +1,0 @@
-{
-  "required": true,
-  "minVersion": "0.8",
-  "package": "com.bedrockskeleton.platform.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "server": ["MixinArrow", "MixinLivingEntity"],
-  "injectors": { "defaultRequire": 1 }
-}

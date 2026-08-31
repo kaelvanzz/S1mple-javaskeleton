@@ -5,8 +5,8 @@ import com.bedrockskeleton.config.AccuracyConfig;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 public class BedrockSkeletonPlugin extends JavaPlugin {
 
@@ -18,32 +18,36 @@ public class BedrockSkeletonPlugin extends JavaPlugin {
     public void onEnable() {
         instance = this;
         configPath = getDataFolder().toPath().resolve("config.json");
-        loadConfig();
+        loadAccuracyConfig();
 
-        getCommand("brsk").setExecutor(new CommandHandler());
-        getCommand("brsk").setTabCompleter(new BrskTabCompleter());
+        var command = Objects.requireNonNull(getCommand("brsk"));
+        CommandHandler handler = new CommandHandler(this);
+        command.setExecutor(handler);
+        command.setTabCompleter(handler);
 
         getServer().getPluginManager().registerEvents(new EventListener(this), this);
+        getLogger().info("BedrockSkeleton enabled (accuracy=" + config.accuracyLevel + ")");
     }
 
     @Override
     public void onDisable() {
-        saveConfig();
+        saveAccuracyConfig();
+        instance = null;
     }
 
-    public void loadConfig() {
+    public void loadAccuracyConfig() {
         try {
             config = AccuracyConfig.load(configPath);
         } catch (IOException e) {
+            getLogger().warning("Failed to load config, using defaults: " + e.getMessage());
             config = new AccuracyConfig();
-            saveConfig();
+            saveAccuracyConfig();
         }
         BedrockSkeletonCore.init(config);
     }
 
-    public void saveConfig() {
+    public void saveAccuracyConfig() {
         try {
-            Files.createDirectories(getDataFolder().toPath());
             config.save(configPath);
         } catch (IOException e) {
             getLogger().warning("Failed to save config: " + e.getMessage());
@@ -52,10 +56,6 @@ public class BedrockSkeletonPlugin extends JavaPlugin {
 
     public AccuracyConfig getAccuracyConfig() {
         return config;
-    }
-
-    public void reloadAccuracyConfig() {
-        loadConfig();
     }
 
     public static BedrockSkeletonPlugin getInstance() {
